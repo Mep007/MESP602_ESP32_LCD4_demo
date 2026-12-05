@@ -8,6 +8,24 @@
 #include "ui.h"
 
 static const char *TAG = "lcd4_demo";
+enum { DISPLAY_CORE = 1 };
+
+typedef struct {
+    TaskHandle_t caller;
+    lv_display_t *display;
+} DemoDisplayStart;
+
+//--------------------------------------------------------------------------------
+static void DemoStartDisplay(void *arg)
+{
+    DemoDisplayStart *start = arg;
+    const TaskHandle_t caller = start->caller;
+    bsp_display_cfg_t cfg = { .lvgl_port_cfg = ESP_LVGL_PORT_INIT_CONFIG() };
+    cfg.lvgl_port_cfg.task_affinity = DISPLAY_CORE;
+    start->display = bsp_display_start_with_config(&cfg);
+    xTaskNotifyGive(caller);
+    vTaskDelete(NULL);
+}
 
 //--------------------------------------------------------------------------------
 static void DemoLightChanged(lv_event_t *event)
@@ -27,7 +45,12 @@ void app_main(void)
     ESP_ERROR_CHECK(expander ? ESP_OK : ESP_FAIL);
     /* Rev 4.0 shares SCK/MOSI between the ST7701 command bus and microSD. */
     ESP_ERROR_CHECK(DemoExpanderSetOutputs(expander, IO_EXPANDER_PIN_NUM_4, true));
-    ESP_ERROR_CHECK(bsp_display_start() ? ESP_OK : ESP_FAIL);
+    /* RGB/DMA interrupts are allocated on the same core as LVGL. */
+    DemoDisplayStart start = { .caller = xTaskGetCurrentTaskHandle() };
+    ESP_ERROR_CHECK(xTaskCreatePinnedToCore(DemoStartDisplay, "lcd_init", 4096, &start, 2, NULL,
+                                           DISPLAY_CORE) == pdPASS ? ESP_OK : ESP_FAIL);
+    ulTaskNotifyTake(pdTRUE, portMAX_DELAY);
+    ESP_ERROR_CHECK(start.display ? ESP_OK : ESP_FAIL);
     ESP_ERROR_CHECK(DemoExpanderBacklight(60));
 
     if (!bsp_display_lock(0)) {
@@ -35,7 +58,7 @@ void app_main(void)
         return;
     }
     ui_init();
-    lv_obj_add_flag(objects.light_button, LV_OBJ_FLAG_CHECKABLE | LV_OBJ_FLAG_PRESS_LOCK | LV_OBJ_FLAG_GESTURE_BUBBLE);
+    lv_obj_add_flag(objects.light_button, LV_OBJ_FLAG_CHECKABLE | LV_OBJ_FLAG_PRESS_LOCK | LV_OBJ_FLAG_SCROLL_CHAIN_HOR);
     lv_obj_add_event_cb(objects.light_button, DemoLightChanged, LV_EVENT_VALUE_CHANGED, xTaskGetCurrentTaskHandle());
     DemoMotionInit();
     bsp_display_unlock();

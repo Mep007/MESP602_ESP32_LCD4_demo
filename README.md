@@ -28,10 +28,13 @@ the board. The wiring and expander on older revisions differ.
 - The touch button toggles a virtual light and briefly sounds the onboard buzzer.
   It does **not** operate a physical light or an external output.
 - The bottom line shows the CH32V003 input register as two hex digits, sampled once a second while idle.
-- Swipe left to open the second screen and swipe right to return. The second
-  screen has a manual slider and an independent 0-100 circular gauge. The gauge
-  advances one step every 10 ms while visible; actual redraws follow the panel's
-  refresh rate. Dragging the slider changes its value without switching pages.
+- Drag left to pull the second screen over the first, then drag right to reveal
+  the first again. The moving page follows your finger and snaps on release.
+  The second screen has a manual slider and an independent 0-100 circular gauge.
+  The gauge advances one step every 25 ms when the page is fully open; redraws
+  follow the panel's refresh rate. The slider does not switch pages when dragged.
+  LVGL and RGB/DMA initialization run on core 1. The demo uses 100-line partial
+  rendering, one RGB framebuffer in PSRAM and a 10 MHz panel pixel clock.
 - `main/app_main.c` binds the generated EEZ button to an ordinary LVGL callback.
 - `main/ch32_expander.c` wraps the input registers, output direction and level,
   backlight, and buzzer. The demo drives only onboard signals: SD chip-select
