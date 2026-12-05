@@ -18,10 +18,14 @@ The generated UI is already included, so EEZ Studio is not needed to compile.
 To edit it, open `LCD4_Public_Demo.eez-project` in **stock EEZ Studio 0.29.0**
 and select **Build** to regenerate `main/ui`. Custom code is outside that folder.
 Export and firmware build verified with EEZ Studio 0.29.0, ESP-IDF 6.1.1,
-LVGL 9.4.0 and Waveshare BSP 3.0.0. Tested on Rev 4.0 hardware: the switch
+LVGL 9.6.0 and Waveshare BSP 3.0.0. Tested on Rev 4.0 hardware: the switch
 responded to touch and the buzzer was audible on both transitions.
 Use the revision printed on your PCB, not the shape of the LCD, to identify
 the board. The wiring and expander on older revisions differ.
+
+When upgrading an existing LVGL 9.4 build, set `CONFIG_LV_MEM_SIZE_KILOBYTES=0`
+and `CONFIG_LV_ASSERT_HANDLER_INCLUDE=""` in its local `sdkconfig` to clear the
+deprecated overrides. New builds use the settings in `sdkconfig.defaults`.
 
 ## What the demo does
 
