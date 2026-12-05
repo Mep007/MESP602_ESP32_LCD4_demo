@@ -1,0 +1,8 @@
+/build/
+/managed_components/
+/sdkconfig
+/sdkconfig.old
+*.eez-project-ui-state
+*.eez-project-runtime-settings
+main/ui/.eez-project-build
+*.zip

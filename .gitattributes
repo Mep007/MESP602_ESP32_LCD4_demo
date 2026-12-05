@@ -1,0 +1,2 @@
+# Keep the whitespace emitted by stock EEZ Studio unchanged.
+main/ui/screens.c whitespace=-blank-at-eol
