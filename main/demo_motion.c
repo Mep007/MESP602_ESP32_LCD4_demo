@@ -5,11 +5,26 @@
 enum {
     PT_TICK_MS = 10,
     LED_RAMP_MS = 500,
+    LED_ALPHA_MIN = 23,
+    LED_MASK_SIZE = 60,
     GAUGE_STEP_MS = 50,
     GAUGE_VALUES = 101,
     CURTAIN_SETTLE_MS = 140,
 };
 
+static uint8_t led_mask[LED_MASK_SIZE * LED_MASK_SIZE];
+static const lv_image_dsc_t led_image = {
+    .header = {
+        .magic = LV_IMAGE_HEADER_MAGIC,
+        .cf = LV_COLOR_FORMAT_A8,
+        .w = LED_MASK_SIZE,
+        .h = LED_MASK_SIZE,
+        .stride = LED_MASK_SIZE,
+    },
+    .data_size = sizeof(led_mask),
+    .data = led_mask,
+};
+static lv_obj_t *led_glow;
 static uint32_t led_start;
 static uint16_t led_level = UINT16_MAX;
 static uint32_t gauge_start;
@@ -45,18 +60,49 @@ static void DemoGaugeTick(void)
 }
 
 //--------------------------------------------------------------------------------
+static unsigned DemoLedFalloff(unsigned distance_sq, unsigned inner_sq, unsigned outer_sq)
+{
+    if (distance_sq <= inner_sq) return 255;
+    if (distance_sq >= outer_sq) return 0;
+
+    const unsigned t = (distance_sq - inner_sq) * 255U / (outer_sq - inner_sq);
+    return 255U - (t * t * (765U - 2U * t) + 32512U) / 65025U;
+}
+
+//--------------------------------------------------------------------------------
+static void DemoLedInit(void)
+{
+    /* A fixed alpha mask blends the soft core and halo without rendering a shadow every tick. */
+    for (int y = 0; y < LED_MASK_SIZE; ++y) {
+        const int dy = 2 * y + 1 - LED_MASK_SIZE;
+        for (int x = 0; x < LED_MASK_SIZE; ++x) {
+            const int dx = 2 * x + 1 - LED_MASK_SIZE;
+            const unsigned distance_sq = (unsigned)(dx * dx + dy * dy);
+            const unsigned core = DemoLedFalloff(distance_sq, 6U * 6U, 22U * 22U);
+            const unsigned halo = DemoLedFalloff(distance_sq, 12U * 12U, 58U * 58U);
+            led_mask[y * LED_MASK_SIZE + x] = (uint8_t)((157U * core + 98U * halo + 127U) / 255U);
+        }
+    }
+
+    led_glow = lv_image_create(objects.pulse_led);
+    lv_image_set_src(led_glow, &led_image);
+    lv_obj_set_style_image_recolor(led_glow, lv_color_hex(0xff4353), 0);
+    lv_obj_set_style_image_recolor_opa(led_glow, LV_OPA_COVER, 0);
+    lv_obj_set_style_image_opa(led_glow, LED_ALPHA_MIN, 0);
+    led_start = lv_tick_get();
+}
+
+//--------------------------------------------------------------------------------
 static void DemoLedTick(void)
 {
     const uint32_t cycle = 2U * LED_RAMP_MS;
     const uint32_t phase = lv_tick_elaps(led_start) % cycle;
     const uint32_t ramp = phase <= LED_RAMP_MS ? phase : cycle - phase;
-    const uint8_t level = (uint8_t)(ramp * 255U / LED_RAMP_MS);
+    const uint8_t level = (uint8_t)(LED_ALPHA_MIN + ramp * (255U - LED_ALPHA_MIN) / LED_RAMP_MS);
     if (led_level == level) return;
 
     led_level = level;
-    lv_obj_set_style_bg_color(objects.pulse_led,
-                              lv_color_mix(lv_color_hex(0xff4959), lv_color_hex(0x401b1f), level), 0);
-    lv_obj_set_style_shadow_opa(objects.pulse_led, (lv_opa_t)(level * 110U / 255U), 0);
+    lv_obj_set_style_image_opa(led_glow, level, 0);
 }
 
 //--------------------------------------------------------------------------------
@@ -133,7 +179,7 @@ void DemoMotionInit(void)
     lv_obj_remove_flag(objects.demo_slider, LV_OBJ_FLAG_SCROLLABLE | LV_OBJ_FLAG_SCROLL_CHAIN_HOR);
     lv_obj_add_event_cb(objects.demo_slider, DemoSliderChanged, LV_EVENT_VALUE_CHANGED, NULL);
 
-    led_start = lv_tick_get();
+    DemoLedInit();
     if (!lv_timer_create(DemoPtOnTick, PT_TICK_MS, NULL)) {
         ESP_LOGE("lcd4_demo", "Could not create the demo animation timer");
     }

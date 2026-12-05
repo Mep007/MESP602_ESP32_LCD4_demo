@@ -321,10 +321,10 @@
         {
           "objID": "9e5541f6-dba4-46f2-b002-5a6abcdd62c5",
           "type": "LVGLPanelWidget",
-          "left": 434,
-          "top": 125,
-          "width": 18,
-          "height": 18,
+          "left": 388,
+          "top": 79,
+          "width": 60,
+          "height": 60,
           "customInputs": [],
           "customOutputs": [],
           "style": {
@@ -352,15 +352,14 @@
             "definition": {
               "MAIN": {
                 "DEFAULT": {
-                  "pad_all": 0,
+                  "pad_left": 0,
+                  "pad_top": 0,
+                  "pad_right": 0,
+                  "pad_bottom": 0,
                   "border_width": 0,
-                  "radius": 9,
-                  "bg_color": "#401b1f",
-                  "bg_opa": 255,
-                  "shadow_width": 13,
-                  "shadow_spread": 3,
-                  "shadow_color": "#ff3b4e",
-                  "shadow_opa": 0
+                  "radius": 0,
+                  "bg_opa": 0,
+                  "shadow_width": 0
                 }
               }
             }
