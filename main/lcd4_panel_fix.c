@@ -1,5 +1,6 @@
 #include "bsp/esp-bsp.h"
 #include "esp_lcd_st7701.h"
+#include "lcd4_panel_fix.h"
 
 esp_err_t __real_esp_lcd_new_panel_st7701(esp_lcd_panel_io_handle_t io,
                                        const esp_lcd_panel_dev_config_t *config,
@@ -23,7 +24,7 @@ esp_err_t __wrap_esp_lcd_new_panel_st7701(esp_lcd_panel_io_handle_t io,
 
     /* Leave PSRAM bandwidth for rendering while the RGB panel is scanning. */
     esp_lcd_rgb_panel_config_t rgb = *vendor->rgb_config;
-    rgb.timings.pclk_hz = 10000000;
+    rgb.timings.pclk_hz = DEMO_LCD_PCLK_HZ;
     st7701_vendor_config_t adjusted_vendor = *vendor;
     adjusted_vendor.rgb_config = &rgb;
     corrected.vendor_config = &adjusted_vendor;

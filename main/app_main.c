@@ -1,10 +1,12 @@
 #include "bsp/esp-bsp.h"
 #include "bsp/display.h"
+#include "esp_idf_version.h"
 #include "esp_log.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "ch32_expander.h"
 #include "demo_motion.h"
+#include "lcd4_panel_fix.h"
 #include "ui.h"
 
 static const char *TAG = "lcd4_demo";
@@ -39,6 +41,25 @@ static void DemoLightChanged(lv_event_t *event)
 }
 
 //--------------------------------------------------------------------------------
+static void DemoShowBuildInfo(void)
+{
+    char render_mode[24];
+#if CONFIG_BSP_DISPLAY_LVGL_DIRECT_MODE
+    lv_snprintf(render_mode, sizeof(render_mode), "Direct");
+#elif CONFIG_BSP_DISPLAY_LVGL_FULL_REFRESH
+    lv_snprintf(render_mode, sizeof(render_mode), "Full refresh");
+#else
+    lv_snprintf(render_mode, sizeof(render_mode), "Partial %d rows", CONFIG_BSP_DISPLAY_LVGL_BUF_HEIGHT);
+#endif
+    lv_label_set_text_fmt(objects.build_info,
+                          "IDF %s | LVGL %d.%d.%d\n%s | %d RGB FB\nMCU %d MHz | PCLK %u MHz",
+                          esp_get_idf_version(), lv_version_major(), lv_version_minor(), lv_version_patch(),
+                          render_mode, CONFIG_BSP_LCD_RGB_BUFFER_NUMS, CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ,
+                          DEMO_LCD_PCLK_HZ / 1000000U);
+    ESP_LOGI(TAG, "Display info:\n%s", lv_label_get_text(objects.build_info));
+}
+
+//--------------------------------------------------------------------------------
 void app_main(void)
 {
     const esp_io_expander_handle_t expander = DemoExpanderGet();
@@ -58,6 +79,7 @@ void app_main(void)
         return;
     }
     ui_init();
+    DemoShowBuildInfo();
     lv_obj_add_flag(objects.light_button, LV_OBJ_FLAG_CHECKABLE | LV_OBJ_FLAG_PRESS_LOCK | LV_OBJ_FLAG_SCROLL_CHAIN_HOR);
     lv_obj_add_event_cb(objects.light_button, DemoLightChanged, LV_EVENT_VALUE_CHANGED, xTaskGetCurrentTaskHandle());
     DemoMotionInit();

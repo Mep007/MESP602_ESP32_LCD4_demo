@@ -157,7 +157,7 @@
           "type": "LVGLLabelWidget",
           "left": 28,
           "top": 27,
-          "width": 424,
+          "width": 226,
           "height": 48,
           "customInputs": [],
           "customOutputs": [],
@@ -212,7 +212,7 @@
           "type": "LVGLLabelWidget",
           "left": 28,
           "top": 79,
-          "width": 424,
+          "width": 202,
           "height": 28,
           "customInputs": [],
           "customOutputs": [],
@@ -261,6 +261,114 @@
           "textType": "literal",
           "useStaticText": true,
           "longMode": "CLIP"
+        },
+        {
+          "objID": "5dc6e279-6fa3-4ad0-898f-b12c8f6128de",
+          "type": "LVGLLabelWidget",
+          "left": 224,
+          "top": 36,
+          "width": 228,
+          "height": 66,
+          "customInputs": [],
+          "customOutputs": [],
+          "style": {
+            "objID": "d4027909-afcc-4489-9822-ae181c5d91e3",
+            "useStyle": "default",
+            "conditionalStyles": [],
+            "childStyles": []
+          },
+          "timeline": [],
+          "eventHandlers": [],
+          "leftUnit": "px",
+          "topUnit": "px",
+          "widthUnit": "px",
+          "heightUnit": "px",
+          "children": [],
+          "hiddenFlagType": "literal",
+          "clickableFlagType": "literal",
+          "scrollbarMode": "auto",
+          "scrollDirection": "all",
+          "checkedStateType": "literal",
+          "disabledStateType": "literal",
+          "states": "",
+          "localStyles": {
+            "objID": "7a19eabe-313d-41bf-9068-a3ec96d8dbb5",
+            "definition": {
+              "MAIN": {
+                "DEFAULT": {
+                  "pad_left": 0,
+                  "pad_top": 0,
+                  "pad_right": 0,
+                  "pad_bottom": 0,
+                  "border_width": 0,
+                  "text_font": "MONTSERRAT_14",
+                  "text_color": "#acbab1",
+                  "text_align": "RIGHT",
+                  "text_line_space": 4
+                }
+              }
+            }
+          },
+          "identifier": "build_info",
+          "widgetFlags": "",
+          "clickableFlag": false,
+          "scrollableFlag": false,
+          "text": "IDF -- | LVGL --\nPartial 100 rows | 1 RGB FB\nMCU -- MHz | PCLK -- MHz",
+          "textType": "literal",
+          "useStaticText": true,
+          "longMode": "CLIP"
+        },
+        {
+          "objID": "9e5541f6-dba4-46f2-b002-5a6abcdd62c5",
+          "type": "LVGLPanelWidget",
+          "left": 434,
+          "top": 125,
+          "width": 18,
+          "height": 18,
+          "customInputs": [],
+          "customOutputs": [],
+          "style": {
+            "objID": "3cfd1366-a325-49c7-a1ba-a5584e37518e",
+            "useStyle": "default",
+            "conditionalStyles": [],
+            "childStyles": []
+          },
+          "timeline": [],
+          "eventHandlers": [],
+          "leftUnit": "px",
+          "topUnit": "px",
+          "widthUnit": "px",
+          "heightUnit": "px",
+          "children": [],
+          "hiddenFlagType": "literal",
+          "clickableFlagType": "literal",
+          "scrollbarMode": "auto",
+          "scrollDirection": "all",
+          "checkedStateType": "literal",
+          "disabledStateType": "literal",
+          "states": "",
+          "localStyles": {
+            "objID": "91276bbd-1727-4af9-9908-3a7fc1ab7091",
+            "definition": {
+              "MAIN": {
+                "DEFAULT": {
+                  "pad_all": 0,
+                  "border_width": 0,
+                  "radius": 9,
+                  "bg_color": "#401b1f",
+                  "bg_opa": 255,
+                  "shadow_width": 13,
+                  "shadow_spread": 3,
+                  "shadow_color": "#ff3b4e",
+                  "shadow_opa": 0
+                }
+              }
+            }
+          },
+          "identifier": "pulse_led",
+          "widgetFlags": "",
+          "clickableFlag": false,
+          "scrollableFlag": false
         },
         {
           "objID": "bc2e0ead-d49b-4086-9af0-55f1df57342d",

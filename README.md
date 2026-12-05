@@ -32,6 +32,10 @@ deprecated overrides. New builds use the settings in `sdkconfig.defaults`.
 - The touch button toggles a virtual light and briefly sounds the onboard buzzer.
   It does **not** operate a physical light or an external output.
 - The bottom line shows the CH32V003 input register as two hex digits, sampled once a second while idle.
+- The first screen lists the ESP-IDF and LVGL versions, render mode, RGB
+  framebuffer count, CPU clock and panel pixel clock from the build.
+- The red LED pulses in 500 ms up/down ramps. The LED and gauge share a 10 ms
+  cooperative LVGL tick; the LED is a widget, not a physical output.
 - Drag left to pull the second screen over the first, then drag right to reveal
   the first again. The moving page follows your finger and snaps on release.
   The second screen has a manual slider and an independent 0-100 circular gauge.

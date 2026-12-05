@@ -22,6 +22,8 @@ typedef struct _objects_t {
     lv_obj_t *screen_background;
     lv_obj_t *page_title;
     lv_obj_t *board_name;
+    lv_obj_t *build_info;
+    lv_obj_t *pulse_led;
     lv_obj_t *simulator_label;
     lv_obj_t *light_title;
     lv_obj_t *light_button;

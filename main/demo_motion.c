@@ -2,8 +2,16 @@
 #include "esp_log.h"
 #include "ui.h"
 
-enum { GAUGE_STEP_MS = 50, GAUGE_VALUES = 101, CURTAIN_SETTLE_MS = 140 };
+enum {
+    PT_TICK_MS = 10,
+    LED_RAMP_MS = 500,
+    GAUGE_STEP_MS = 50,
+    GAUGE_VALUES = 101,
+    CURTAIN_SETTLE_MS = 140,
+};
 
+static uint32_t led_start;
+static uint16_t led_level = UINT16_MAX;
 static uint32_t gauge_start;
 static bool gauge_visible;
 static bool controls_active;
@@ -27,9 +35,8 @@ static void DemoSliderChanged(lv_event_t *event)
 }
 
 //--------------------------------------------------------------------------------
-static void DemoGaugeTick(lv_timer_t *timer)
+static void DemoGaugeTick(void)
 {
-    (void)timer;
     const int value = (int)((lv_tick_elaps(gauge_start) / GAUGE_STEP_MS) % GAUGE_VALUES);
     if (lv_arc_get_value(objects.gauge_arc) == value) return;
 
@@ -38,21 +45,40 @@ static void DemoGaugeTick(lv_timer_t *timer)
 }
 
 //--------------------------------------------------------------------------------
+static void DemoLedTick(void)
+{
+    const uint32_t cycle = 2U * LED_RAMP_MS;
+    const uint32_t phase = lv_tick_elaps(led_start) % cycle;
+    const uint32_t ramp = phase <= LED_RAMP_MS ? phase : cycle - phase;
+    const uint8_t level = (uint8_t)(ramp * 255U / LED_RAMP_MS);
+    if (led_level == level) return;
+
+    led_level = level;
+    lv_obj_set_style_bg_color(objects.pulse_led,
+                              lv_color_mix(lv_color_hex(0xff4959), lv_color_hex(0x401b1f), level), 0);
+    lv_obj_set_style_shadow_opa(objects.pulse_led, (lv_opa_t)(level * 110U / 255U), 0);
+}
+
+//--------------------------------------------------------------------------------
+static void DemoPtOnTick(lv_timer_t *timer)
+{
+    (void)timer;
+    /* Each activity advances once and yields back to LVGL without sleeping. */
+    if (gauge_visible) DemoGaugeTick();
+    else DemoLedTick();
+}
+
+//--------------------------------------------------------------------------------
 static void DemoPagerScroll(lv_event_t *event)
 {
     lv_obj_t *pager = lv_event_get_current_target(event);
-    lv_timer_t *timer = lv_event_get_user_data(event);
     const bool visible = lv_obj_get_scroll_x(pager) == lv_obj_get_content_width(pager);
-    if (!timer || gauge_visible == visible) return;
+    if (gauge_visible == visible) return;
 
     gauge_visible = visible;
     if (visible) {
         gauge_start = lv_tick_get();
-        DemoGaugeTick(timer);
-        lv_timer_reset(timer);
-        lv_timer_resume(timer);
-    } else {
-        lv_timer_pause(timer);
+        DemoGaugeTick();
     }
 }
 
@@ -107,9 +133,11 @@ void DemoMotionInit(void)
     lv_obj_remove_flag(objects.demo_slider, LV_OBJ_FLAG_SCROLLABLE | LV_OBJ_FLAG_SCROLL_CHAIN_HOR);
     lv_obj_add_event_cb(objects.demo_slider, DemoSliderChanged, LV_EVENT_VALUE_CHANGED, NULL);
 
-    lv_timer_t *timer = lv_timer_create(DemoGaugeTick, GAUGE_STEP_MS, NULL);
-    if (timer) lv_timer_pause(timer);
+    led_start = lv_tick_get();
+    if (!lv_timer_create(DemoPtOnTick, PT_TICK_MS, NULL)) {
+        ESP_LOGE("lcd4_demo", "Could not create the demo animation timer");
+    }
     lv_obj_add_event_cb(pager, DemoPagerScrollBegin, LV_EVENT_SCROLL_BEGIN, NULL);
-    lv_obj_add_event_cb(pager, DemoPagerScroll, LV_EVENT_SCROLL, timer);
+    lv_obj_add_event_cb(pager, DemoPagerScroll, LV_EVENT_SCROLL, NULL);
     lv_obj_add_event_cb(pager, DemoPagerSettled, LV_EVENT_SCROLL_END, NULL);
 }
