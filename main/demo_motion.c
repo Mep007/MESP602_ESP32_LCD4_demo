@@ -2,7 +2,7 @@
 #include "esp_log.h"
 #include "ui.h"
 
-enum { GAUGE_STEP_MS = 25, GAUGE_VALUES = 101, CURTAIN_SETTLE_MS = 140 };
+enum { GAUGE_STEP_MS = 50, GAUGE_VALUES = 101, CURTAIN_SETTLE_MS = 140 };
 
 static uint32_t gauge_start;
 static bool gauge_visible;

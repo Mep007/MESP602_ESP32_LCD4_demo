@@ -31,7 +31,7 @@ the board. The wiring and expander on older revisions differ.
 - Drag left to pull the second screen over the first, then drag right to reveal
   the first again. The moving page follows your finger and snaps on release.
   The second screen has a manual slider and an independent 0-100 circular gauge.
-  The gauge advances one step every 25 ms when the page is fully open; redraws
+  The gauge advances one step every 50 ms when the page is fully open; redraws
   follow the panel's refresh rate. The slider does not switch pages when dragged.
   LVGL and RGB/DMA initialization run on core 1. The demo uses 100-line partial
   rendering, one RGB framebuffer in PSRAM and a 10 MHz panel pixel clock.
