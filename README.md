@@ -18,8 +18,7 @@ The generated UI is already included, so EEZ Studio is not needed to compile.
 To edit it, open `LCD4_Public_Demo.eez-project` in **stock EEZ Studio 0.29.0**
 and select **Build** to regenerate `main/ui`. Custom code is outside that folder.
 Export and firmware build verified with EEZ Studio 0.29.0, ESP-IDF 6.1.1,
-LVGL 9.6.0 and Waveshare BSP 3.0.0. Tested on Rev 4.0 hardware: the switch
-responded to touch and the buzzer was audible on both transitions.
+LVGL 9.6.0 and Waveshare BSP 3.0.0.
 Use the revision printed on your PCB, not the shape of the LCD, to identify
 the board. The wiring and expander on older revisions differ.
 
@@ -52,12 +51,25 @@ deprecated overrides. New builds use the settings in `sdkconfig.defaults`.
   more beeps while a pulse or OFF recovery is in progress. This cannot turn off
   the buzzer while the expander is physically unreachable over I2C.
 
+## Hardware test notes
+
+- Tested on a physical LCD4 Rev 4.0 board. The switch responded to touch and
+  both transitions gave a short beep. The two pages could be dragged in both
+  directions, and the slider could be dragged without switching pages.
+- The on-screen LED fades through a soft radial glow. The glow sits below the
+  build information so it does not wash out the text. The 10 ms animation tick
+  is a logic update interval, not a 100 Hz panel refresh rate.
+- Keep the default 10 MHz pixel clock and partial rendering as the starting
+  point. The tested direct-rendering setup showed visible corruption during
+  page transitions. At 16 MHz, partial rendering looked clean but did not make
+  the transition noticeably faster on the test board.
+
 ## CH32V003 and display
 
 `DemoExpanderGet()` starts the shared I2C bus and returns the BSP's CH32V003
-handle. `bsp_display_start()` then uses the **same** handle to bring up the
-ST7701 and GT911. Do not initialize a second I2C bus or another expander handle
-on that address; the driver also holds the GPIO direction and output state.
+handle. `bsp_display_start_with_config()` uses the **same** handle to bring up
+the ST7701 and GT911. Do not initialize a second I2C bus or another expander
+handle on that address; the driver also holds the GPIO direction and output state.
 
 The Rev 4.0 I2C pins are **SDA GPIO15**, **SCL GPIO7**. The CH32V003 uses the
 7-bit address **`0x24`**; its Waveshare firmware defines the following protocol
