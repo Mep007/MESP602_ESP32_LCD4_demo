@@ -1,5 +1,5 @@
 idf_component_register(
-    SRCS "app_main.c" "ch32_expander.c" "lcd4_panel_fix.c" "ui/ui.c" "ui/screens.c" "ui/images.c" "ui/styles.c"
+    SRCS "app_main.c" "ch32_expander.c" "demo_motion.c" "lcd4_panel_fix.c" "ui/ui.c" "ui/screens.c" "ui/images.c" "ui/styles.c"
     INCLUDE_DIRS "." "ui"
 )
 idf_build_set_property(LINK_OPTIONS

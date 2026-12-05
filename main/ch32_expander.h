@@ -13,6 +13,8 @@ esp_err_t DemoExpanderRead(esp_io_expander_handle_t expander, uint8_t *pins);
 /* Examples for an already-initialized BSP. Never use a mask for unverified pins. */
 esp_err_t DemoExpanderSetOutputs(esp_io_expander_handle_t expander, uint8_t mask, bool high);
 esp_err_t DemoExpanderBacklight(unsigned percent);
+esp_err_t DemoExpanderMute(esp_io_expander_handle_t expander);
+/* Call only when the buzzer was confirmed off; on error, retry mute first. */
 esp_err_t DemoExpanderBeep(esp_io_expander_handle_t expander);
 
 #endif

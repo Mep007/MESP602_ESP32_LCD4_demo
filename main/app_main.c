@@ -4,6 +4,7 @@
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "ch32_expander.h"
+#include "demo_motion.h"
 #include "ui.h"
 
 static const char *TAG = "lcd4_demo";
@@ -34,25 +35,53 @@ void app_main(void)
         return;
     }
     ui_init();
-    lv_obj_add_flag(objects.light_button, LV_OBJ_FLAG_CHECKABLE);
+    lv_obj_add_flag(objects.light_button, LV_OBJ_FLAG_CHECKABLE | LV_OBJ_FLAG_PRESS_LOCK | LV_OBJ_FLAG_GESTURE_BUBBLE);
     lv_obj_add_event_cb(objects.light_button, DemoLightChanged, LV_EVENT_VALUE_CHANGED, xTaskGetCurrentTaskHandle());
+    DemoMotionInit();
     bsp_display_unlock();
 
+    const TickType_t poll_period = pdMS_TO_TICKS(1000);
+    TickType_t last_poll = xTaskGetTickCount() - poll_period;
     int displayed = -2;
+    bool muted = false;
     for (;;) {
-        uint8_t pins;
-        const int next = DemoExpanderRead(expander, &pins) == ESP_OK ? (int)pins : -1;
-        if (next != displayed && bsp_display_lock(50)) {
-            if (next < 0) lv_label_set_text_static(objects.expander_value, "Not responding");
-            else lv_label_set_text_fmt(objects.expander_value, "Inputs 0x%02X", (unsigned)next);
-            bsp_display_unlock();
-            displayed = next;
-            ESP_LOGI(TAG, "CH32V003 inputs: %d (-1 means read failed)", next);
+        if (!muted) {
+            muted = DemoExpanderMute(expander) == ESP_OK;
+            if (!muted) vTaskDelay(pdMS_TO_TICKS(20));
+            xTaskNotifyWait(0, UINT32_MAX, NULL, 0);
+            continue;
         }
+
+        const TickType_t now = xTaskGetTickCount();
+        if (now - last_poll >= poll_period) {
+            last_poll = now;
+            uint8_t pins = 0;
+            const int next = DemoExpanderRead(expander, &pins) == ESP_OK ? (int)pins : -1;
+            if (next < 0 || (pins & BSP_BEE_EN) != 0) {
+                ESP_LOGW(TAG, "Buzzer OFF not confirmed during CH32V003 poll");
+                muted = false;
+            }
+            if (next != displayed && bsp_display_lock(50)) {
+                if (next < 0) lv_label_set_text_static(objects.expander_value, "Not responding");
+                else lv_label_set_text_fmt(objects.expander_value, "Inputs 0x%02X", (unsigned)next);
+                bsp_display_unlock();
+                displayed = next;
+                ESP_LOGI(TAG, "CH32V003 inputs: %d (-1 means read failed)", next);
+            }
+            continue;
+        }
+
         uint32_t light_on;
-        if (xTaskNotifyWait(0, UINT32_MAX, &light_on, pdMS_TO_TICKS(1000)) == pdTRUE) {
+        if (xTaskNotifyWait(0, UINT32_MAX, &light_on, poll_period - (now - last_poll)) == pdTRUE) {
             const esp_err_t err = DemoExpanderBeep(expander);
-            ESP_LOGI(TAG, "Virtual light %s; buzzer: %s", light_on ? "on" : "off", esp_err_to_name(err));
+            muted = err == ESP_OK;
+            xTaskNotifyWait(0, UINT32_MAX, NULL, 0); /* Do not queue extra beeps. */
+            if (muted) {
+                ESP_LOGI(TAG, "Virtual light %s; buzzer OFF verified", light_on ? "on" : "off");
+            } else {
+                ESP_LOGW(TAG, "Virtual light %s; buzzer error: %s; retrying OFF",
+                         light_on ? "on" : "off", esp_err_to_name(err));
+            }
         }
     }
 }

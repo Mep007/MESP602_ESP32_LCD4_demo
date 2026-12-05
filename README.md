@@ -28,10 +28,18 @@ the board. The wiring and expander on older revisions differ.
 - The touch button toggles a virtual light and briefly sounds the onboard buzzer.
   It does **not** operate a physical light or an external output.
 - The bottom line shows the CH32V003 input register as two hex digits, sampled once a second while idle.
+- Swipe left to open the second screen and swipe right to return. The second
+  screen has a manual slider and an independent 0-100 circular gauge. The gauge
+  advances one step every 10 ms while visible; actual redraws follow the panel's
+  refresh rate. Dragging the slider changes its value without switching pages.
 - `main/app_main.c` binds the generated EEZ button to an ordinary LVGL callback.
 - `main/ch32_expander.c` wraps the input registers, output direction and level,
   backlight, and buzzer. The demo drives only onboard signals: SD chip-select
   during startup and EXIO6 for a 45 ms beep when the switch changes.
+  The demo forces the OFF write and checks the pin level, even when the driver's
+  cached value already says OFF. It retries failed checks and does not queue
+  more beeps while a pulse or OFF recovery is in progress. This cannot turn off
+  the buzzer while the expander is physically unreachable over I2C.
 
 ## CH32V003 and display
 
